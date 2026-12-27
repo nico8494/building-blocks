@@ -10,5 +10,9 @@ zones_sensibles:
     normes: false
 expert:
   actif: false
+# REQ-USINE-018 : d'autres applications dépendent de ce dépôt ; toute rupture d'une exigence
+# validée est bloquée sans le label contrat:rupture.
+contrat_public: true
 historique:
   - "2026-12-27 : création, amorçage du dépôt des building blocks (source : décision de Nicolas du 27/12/2026, REQ-USINE-017)"
+  - "2026-12-27 : contrat public activé (contrôle des ruptures, retest des applications utilisatrices avant publication) (source : décision de Nicolas du 27/12/2026, REQ-USINE-018)"
