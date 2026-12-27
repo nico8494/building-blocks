@@ -1,0 +1,11 @@
+{
+  "exigences": ["REQ-LIA-001", "REQ-LIA-002", "REQ-LIA-003", "REQ-LIA-004", "REQ-LIA-005"],
+  "fichiers": [
+    "src/building_blocks/lecture_ia/__init__.py",
+    "src/building_blocks/lecture_ia/configuration.py",
+    "src/building_blocks/lecture_ia/lecture.py",
+    "src/building_blocks/lecture_ia/transport.py",
+    "tests/test_lecture_ia.py"
+  ],
+  "justification": "Première implémentation du building block lecture_ia : configuration (REQ-LIA-001), requête au modèle de vision (REQ-LIA-002), résultat sans exception et contrôle fourni par l'application (REQ-LIA-003), trace fournie par l'application (REQ-LIA-004), transport remplaçable et simulateur pour tests sans réseau (REQ-LIA-005). Bibliothèque standard seulement, aucun extra ; tous les fichiers sont dans le sous-paquet du module et son fichier de tests."
+}
