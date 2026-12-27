@@ -5,7 +5,7 @@ Ne pas l'éditer à la main.
 
 ```mermaid
 flowchart LR
-  lecture_ia["Lecture de documents par IA<br/>0/1 exigences validées"]
+  lecture_ia["Lecture de documents par IA<br/>5/5 exigences validées"]
   style lecture_ia fill:#dcfce7,stroke:#16a34a
 ```
 
