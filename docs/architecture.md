@@ -1,0 +1,14 @@
+# Architecture de Building blocks
+
+Fichier généré par `scripts/gen_architecture.py` depuis `specs/architecture.yaml`.
+Ne pas l'éditer à la main.
+
+```mermaid
+flowchart LR
+  lecture_ia["Lecture de documents par IA<br/>0/1 exigences validées"]
+  style lecture_ia fill:#dcfce7,stroke:#16a34a
+```
+
+| Module | Statut | Zone sensible | Fiche |
+|---|---|---|---|
+| Lecture de documents par IA | actif | — | [module.md](../specs/lecture_ia/module.md) |

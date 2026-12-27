@@ -1,0 +1,14 @@
+# Architecture des building blocks : un module par building block (REQ-USINE-017).
+# - « code » : sous-paquet du building block dans src/building_blocks/ (calcul d'impact).
+# - « sensible » : zone sensible de la spec Delivery, ou false.
+# Le schéma docs/architecture.md, généré par .usine/scripts/gen_architecture.py, est le
+# catalogue des building blocks pour toutes les applications.
+modules:
+  lecture_ia:
+    nom: Lecture de documents par IA
+    niveau: metier
+    prefixe: LIA
+    statut: actif
+    sensible: false
+    code: [src/building_blocks/lecture_ia/]
+contrats: {}
