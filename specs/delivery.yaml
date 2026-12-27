@@ -1,0 +1,14 @@
+# Spec Delivery des building blocks (niveau Delivery, verrouillée : label delivery:revision,
+# « oui » explicite de Nicolas, ligne d'historique datée ; jamais relue par l'expert métier).
+application: Building blocks
+depot: nico8494/building-blocks
+code: src/building_blocks/
+# Aucun écran : pas de section interface (REQ-USINE-017).
+zones_sensibles:
+  acces:
+    chemins: [src/building_blocks/acces/]
+    normes: false
+expert:
+  actif: false
+historique:
+  - "2026-12-27 : création, amorçage du dépôt des building blocks (source : décision de Nicolas du 27/12/2026, REQ-USINE-017)"
