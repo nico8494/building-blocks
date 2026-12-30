@@ -1,0 +1,11 @@
+{
+  "exigences": ["REQ-RED-001", "REQ-RED-002", "REQ-RED-003", "REQ-RED-004", "REQ-RED-005"],
+  "fichiers": [
+    "src/building_blocks/redressement_photo/__init__.py",
+    "src/building_blocks/redressement_photo/photo.py",
+    "src/building_blocks/redressement_photo/proposition.py",
+    "src/building_blocks/redressement_photo/redressement.py",
+    "tests/test_redressement_photo.py"
+  ],
+  "justification": "Première implémentation du building block redressement_photo (extra redressement-photo : numpy, OpenCV, Pillow) : lecture et contrôle de la photo reçue, formats reconnus au contenu, limites de poids et de dimensions lues dans l'en-tête, orientation EXIF, transparence, profil de couleur (REQ-RED-001, couleurs de REQ-RED-004) ; proposition des 4 coins par zones candidates, cadre à 4 côtés et certitude (REQ-RED-002) ; redressement par perspective, contrôle du cadre (REQ-RED-003) ; images WebP rendues, poids visé, vignette, aucune métadonnée (REQ-RED-004) ; aucun réseau, aucune écriture, aucune journalisation, mémoire bornée (REQ-RED-005). Tous les fichiers sont dans le sous-paquet du module et son fichier de tests."
+}
