@@ -11,4 +11,11 @@ modules:
     statut: actif
     sensible: false
     code: [src/building_blocks/lecture_ia/]
+  redressement_photo:
+    nom: Redressement d'une photo
+    niveau: metier
+    prefixe: RED
+    statut: actif
+    sensible: false
+    code: [src/building_blocks/redressement_photo/]
 contrats: {}
