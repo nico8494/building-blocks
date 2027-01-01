@@ -236,8 +236,8 @@ def _chercher(rvb: np.ndarray):
             return note, contour
         if premier is None:
             premier = (min(note, CERTITUDE_DOUTE), contour)
-        if not _examiner_suivant(doutes):
-            break
+            if not _examiner_suivant(doutes):
+                break
     return premier
 
 
@@ -319,6 +319,11 @@ def _candidats(gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
     candidats = []
     for x_gauche, pente_gauche in gauches:
         for x_droite, pente_droite in droites:
+            if (x_gauche, pente_gauche) == (0, 0.0) and (x_droite, pente_droite) == (
+                largeur - 1,
+                0.0,
+            ):
+                continue
             xa = x_gauche + pente_gauche * (milieux - hauteur / 2)
             xb = x_droite + pente_droite * (milieux - hauteur / 2)
             corde = xb - xa
@@ -388,6 +393,19 @@ def _affiner(rvb: np.ndarray, contours: np.ndarray):
     return resultats
 
 
+def _admis(contours, hauteur, largeur):
+    """Limites de la recherche, gardées pendant l'affinage (REQ-RED-006)."""
+    x, y = contours[:, [0, 2, 4, 6]], contours[:, [1, 3, 5, 7]]
+    corde_haut = np.maximum(np.hypot(x[:, 1] - x[:, 0], y[:, 1] - y[:, 0]), 1)
+    corde_bas = np.maximum(np.hypot(x[:, 2] - x[:, 3], y[:, 2] - y[:, 3]), 1)
+    haut, bas = contours[:, 8] / corde_haut, contours[:, 9] / corde_bas
+    dessus = (y[:, 0] + y[:, 1]) / 2 + contours[:, 8]
+    dessous = (y[:, 2] + y[:, 3]) / 2 + contours[:, 9]
+    taille = (dessous - dessus) / hauteur
+    large = (corde_haut + corde_bas) / 2 / largeur
+    return (bas >= np.maximum(0, haut - 0.03)) & (taille >= 0.15) & (taille <= 0.8) & (large >= 0.3)
+
+
 def _affiner_un(gx, gy, plein, contour, ecart, tirage):
     """Tirages autour du contour ; garde le meilleur, resserre sinon (REQ-RED-006)."""
     largeur = gx.shape[1]
@@ -397,7 +415,7 @@ def _affiner_un(gx, gy, plein, contour, ecart, tirage):
         essais = meilleur + tirage.normal(0, ecart, (70, 10)) * (tirage.random((70, 10)) < 0.35)
         essais[:, [0, 2, 4, 6]] = np.clip(essais[:, [0, 2, 4, 6]], 0, largeur - 1)
         essais[:, 9] = np.maximum(essais[:, 9], 0)
-        notes = _note(gx, gy, plein, essais)
+        notes = np.where(_admis(essais, *gx.shape[:2]), _note(gx, gy, plein, essais), -1.0)
         k = int(np.argmax(notes))
         if notes[k] > note:
             meilleur, note = essais[k], notes[k]
@@ -672,9 +690,17 @@ def _rivale(lab, facteur, us, contour, tous, matiere) -> float:
     )
     largeur = (c[2] - c[0] + c[4] - c[6]) / 2
     aire = largeur * ((c[7] + c[5] - c[1] - c[3]) / 2 + c[9] - c[8])
-    disjoints = np.where((recouvrement < 0.1 * hauteur) & (aires > 0.5 * aire))[0]
+    gauche_c = (candidats[:, 0] + candidats[:, 6]) / 2
+    droite_c = (candidats[:, 2] + candidats[:, 4]) / 2
+    gauche, droite = (c[0] + c[6]) / 2, (c[2] + c[4]) / 2
+    cote_a_cote = np.minimum(droite_c, droite) - np.maximum(gauche_c, gauche)
+    etroit = np.minimum(droite_c - gauche_c, droite - gauche)
+    separes = (recouvrement < 0.1 * hauteur) | (cote_a_cote < 0.1 * etroit)
+    proche = np.abs(candidats[:, :8] - c[:8]).max(1).argmin()
+    sa_note = notes[proche]
+    disjoints = np.where(separes & (aires > 0.5 * aire))[0]
     for i in disjoints[np.argsort(-notes[disjoints])][:40]:
-        if notes[i] < 0.7 * notes.max():
+        if notes[i] < 0.7 * sa_note:
             break
         autre = candidats[i] * facteur
         haut_autre = _mediane(lab, autre, us, [0.05, 0.08])
@@ -682,14 +708,14 @@ def _rivale(lab, facteur, us, contour, tous, matiere) -> float:
         if haut_autre is None or bas_autre is None:
             continue
         if max(float(_distance(haut_autre, matiere)), float(_distance(bas_autre, matiere))) < 16:
-            return float(notes[i] / notes.max())
+            return float(notes[i] / sa_note)
     return 0.0
 
 
 def _doutes(mesures: dict) -> list[str]:
     """Motifs de doute d'un contour ; chacun ramène la certitude à 0,30 (REQ-RED-006)."""
     if "hors" in mesures:
-        return ["hors photo"]
+        return ["mal placé"]
     regles = (
         ("coupé", mesures["prol"] >= 0.55),
         ("deux matières", mesures["ab"] > 7),

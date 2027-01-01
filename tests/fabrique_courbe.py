@@ -306,8 +306,8 @@ def cas_criteres():
                 encre=(190, 165, 90))  # fmt: skip
         ajouter(f"doree-{genre}", genre=genre, seed=30 + i, papier=(176, 136, 80),
                 encre=(50, 35, 50))  # fmt: skip
-    ajouter("roulis+6", roulis=0.1, seed=52)
-    ajouter("roulis-6", roulis=-0.1, seed=53)
+    ajouter("roulis+6", roulis=0.1047, seed=52)
+    ajouter("roulis-6", roulis=-0.1047, seed=53)
     for i in range(3):
         ajouter(f"bande-{i}", "bande", bande=(8 + 6 * i, 70 + 25 * i), seed=70 + i, y1=1100)
         ajouter(f"autocollant-{i}", autocollant=(15 + 15 * i, 110 + 15 * i), seed=80 + i)
