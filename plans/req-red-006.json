@@ -1,0 +1,10 @@
+{
+  "exigences": ["REQ-RED-006"],
+  "fichiers": [
+    "src/building_blocks/redressement_photo/__init__.py",
+    "src/building_blocks/redressement_photo/contour.py",
+    "tests/fabrique_courbe.py",
+    "tests/test_contour_courbe.py"
+  ],
+  "justification": "Première implémentation de REQ-RED-006 (proposition d'un contour courbe), recherche nouvelle et séparée de proposer_coins : module contour.py du sous-paquet redressement_photo, exporté par __init__.py, réutilisant photo.py (ouvrir, decoder, orienter). Les images fabriquées des critères d'acceptation (cylindre projeté, contour exact connu) sont dans tests/fabrique_courbe.py ; les tests d'acceptation dans tests/test_contour_courbe.py. REQ-RED-007 et REQ-RED-008 ne sont pas implémentées ici ; redresser() ne change pas."
+}
