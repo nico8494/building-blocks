@@ -80,16 +80,14 @@ def proposer_contour(photo: bytes, seuil: float = SEUIL_CONTOUR_DEFAUT) -> Conto
 
 
 def _image_de_travail(image) -> np.ndarray:
-    """Photo décodée en taille réduite (640 pixels au plus), remise droite (REQ-RED-006)."""
+    """Photo décodée en taille réduite, remise droite (REQ-RED-001, REQ-RED-006).
+
+    Le décodage réduit d'un facteur entier en gardant au moins 640 pixels au plus grand côté ;
+    chaque étape réduit ensuite elle-même à sa taille (224 à 640 pixels). L'image n'est pas
+    remise à 640 pixels exacts : une double réduction déplace les contours trouvés.
+    """
     reduction = min(1.0, _COTE_DECODAGE / max(image.largeur, image.hauteur))
-    pixels = orienter(decoder(image, reduction), image.orientation)
-    taille = (
-        max(1, round(image.largeur * reduction)),
-        max(1, round(image.hauteur * reduction)),
-    )
-    if (pixels.shape[1], pixels.shape[0]) != taille:
-        pixels = cv2.resize(pixels, taille, interpolation=cv2.INTER_AREA)
-    return np.ascontiguousarray(pixels)
+    return np.ascontiguousarray(orienter(decoder(image, reduction), image.orientation))
 
 
 def _en_proportions(contour: np.ndarray, largeur: int, hauteur: int):
