@@ -6,7 +6,7 @@ Ne pas l'éditer à la main.
 ```mermaid
 flowchart LR
   lecture_ia["Lecture de documents par IA<br/>5/5 exigences validées"]
-  redressement_photo["Redressement d'une photo<br/>5/5 exigences validées"]
+  redressement_photo["Redressement d'une photo<br/>8/8 exigences validées"]
   style lecture_ia fill:#dcfce7,stroke:#16a34a
   style redressement_photo fill:#dcfce7,stroke:#16a34a
 ```
