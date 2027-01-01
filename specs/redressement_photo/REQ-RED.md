@@ -155,7 +155,9 @@ réglage propre à une application. Dépendances : extra `redressement-photo`. D
 - **Contexte** : décisions de Nicolas du 01/01/2027 : trouver un objet posé sur une surface
   courbe (cylindre) ; un mauvais contour est plus gênant qu'un « non trouvé », car l'application
   peut l'appliquer sans le faire valider. Méthode essayée le 01/01/2027 sur 13 photos réelles
-  (non versées au dépôt public) et sur des images fabriquées. Recherche nouvelle et séparée :
+  (non versées au dépôt public) et sur des images fabriquées. Précisions du 02/01/2027 (points de
+  recherche, affinage, deux matières, contour hors de la photo) : la règle décrit la méthode mesurée,
+  avant toute utilisation par une application. Recherche nouvelle et séparée :
   `proposer_coins` (REQ-RED-002) ne change pas et n'est jamais appelée à sa place.
 
 ### Règle
@@ -168,18 +170,18 @@ réglage propre à une application. Dépendances : extra `redressement-photo`. D
 | Seuil de certitude | paramètre de l'application, 0,65 par défaut ; trouvé si la certitude est supérieure ou égale au seuil |
 | Non trouvé | cadre par défaut de REQ-RED-002, courbures 0 ; la certitude reste rendue ; aucune autre recherche n'est tentée |
 | Contraste orienté | photo réduite à 224, 320, 448 ou 640 pixels au plus grand côté (jamais agrandie), filtre bilatéral (7, 30, 5), Lab, flou 0,8 ; différences à 2 pixels en x et en y, norme ramenée à 30 au plus puis divisée par 30 |
-| Cohérence d'un bord | sur 33 points, projection du contraste sur la normale du bord, comparée à sa direction moyenne : moitié moyenne des projections positives, moitié part des projections supérieures à 0,25 ; un vrai bord garde le même sens de contraste sur toute sa longueur |
-| Recherche | à 224 pixels : 11 côtés gauches et 11 côtés droits les plus cohérents (pente jusqu'à 0,33), plus les deux bords de la photo ; pour chaque paire, 9 bords courbes les plus cohérents (courbure de −0,08 à 0,20) ; hauteur de 15 à 80 % de la photo, largeur d'au moins 30 %, courbure du bas jamais négative ni inférieure de plus de 0,03 à celle du haut ; les 6 meilleurs contours distincts sont affinés à 320 puis 640 pixels par tirages à graine fixe |
+| Cohérence d'un bord | sur 33 points (17 pour les bords courbes pendant la recherche à 224 pixels), projection du contraste sur la normale du bord, comparée à sa direction moyenne : moitié moyenne des projections positives, moitié part des projections supérieures à 0,25 ; un vrai bord garde le même sens de contraste sur toute sa longueur |
+| Recherche | à 224 pixels : 11 côtés gauches et 11 côtés droits les plus cohérents (pente jusqu'à 0,33), plus les deux bords de la photo ; pour chaque paire, 9 bords courbes les plus cohérents (courbure de −0,08 à 0,20) ; hauteur de 15 à 80 % de la photo, largeur d'au moins 30 %, courbure du bas jamais négative ni inférieure de plus de 0,03 à celle du haut ; les 6 meilleurs contours distincts sont affinés à 320 pixels, puis les 5 meilleurs à 640 pixels, par tirages à graine fixe |
 | Côté hors de la photo | le bord de la photo peut servir de côté gauche ou droit (cohérence 0,5), jamais des deux |
 | Certitude | produit de : racine des cohérences haut × bas ; 0,25 + 0,75 × min(1, racine des cohérences gauche × droite ÷ 0,7) ; (aire ÷ aire de la photo) puissance 0,2 ; min(1, 0,15 + part de l'intérieur dessinée ÷ 0,19) ; 0,8 si les contrastes du haut et du bas ne sont pas opposés |
 | Côté trop court | repoussé par pas de 1 % de la largeur, 10 % au plus, tant que la même matière continue au-delà et qu'un des deux bords courbes s'y prolonge : l'objet n'est pas coupé |
 | Doute | certitude ramenée à 0,30 au plus dans chacun des cas suivants |
 | — objet coupé | les bords haut et bas se prolongent tous deux au-delà d'un même côté |
-| — deux matières | teintes différentes juste sous le bord haut et juste au-dessus du bord bas ; ou l'une des deux ressemble plus à l'extérieur opposé qu'à l'autre ; ou un côté est bordé, à l'intérieur, d'une bande unie d'une autre matière |
+| — deux matières | teintes différentes juste sous le bord haut et juste au-dessus du bord bas ; ou l'une des deux est nettement plus proche de l'extérieur opposé que de l'autre (distance inférieure à 60 % de leur écart) ; ou un côté est bordé, à l'intérieur, d'une bande unie d'une autre matière |
 | — surface nue | presque aucun dessin à l'intérieur, reflets verticaux non comptés |
 | — deux objets comparables | le contour en contient deux, séparés entre 30 et 70 % de sa hauteur par une bande de la matière extérieure ; ou un autre contour disjoint, de même matière, atteint la moitié de son aire et 80 % de sa note |
 | — objet sombre sur fond sombre | intérieur sombre et même couleur juste dehors, en haut ou en bas |
-| — contour mal placé | centre à plus de 18 % de la largeur du milieu de la photo, ou les deux côtés sur les bords de la photo |
+| — contour mal placé | centre à plus de 18 % de la largeur du milieu de la photo, ou les deux côtés sur les bords de la photo, ou bord haut ou bas hors de la photo |
 | Contour suivant | si le meilleur contour contient deux matières ou une surface nue, les suivants (5 au total) sont examinés ; pour tout autre doute, non |
 | Objet plus petit à côté | n'empêche pas de trouver le principal ; une petite bande juste sous l'objet principal peut être laissée dehors ou prise avec lui, jamais coupée |
 | Objet caché en partie | accepté si les bords visibles suffisent à prolonger le contour |
