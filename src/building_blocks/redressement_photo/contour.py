@@ -37,7 +37,7 @@ _CONTOURS_EXAMINES = 5
 _DESSIN_MIN = 0.03
 _GRAINE = 0
 
-_DOUTES_SUIVANT = {"deux matières", "surface nue", "sombre", "côté"}
+_DOUTES_SUIVANT = {"deux matières", "surface nue"}
 
 
 @dataclass(frozen=True)
@@ -242,15 +242,8 @@ def _chercher(rvb: np.ndarray):
 
 
 def _examiner_suivant(doutes: list[str]) -> bool:
-    """Le contour suivant est-il examiné après ces doutes ? (REQ-RED-006)."""
-    if set(doutes) <= _DOUTES_SUIVANT:
-        return True
-    return (
-        "deux matières" in doutes
-        and "deux objets" in doutes
-        and "coupé" not in doutes
-        and "rivale" not in doutes
-    )
+    """Suivant examiné seulement après deux matières ou une surface nue (REQ-RED-006)."""
+    return set(doutes) <= _DOUTES_SUIVANT
 
 
 def _rechercher(rvb: np.ndarray):
@@ -701,7 +694,7 @@ def _doutes(mesures: dict) -> list[str]:
         ("coupé", mesures["prol"] >= 0.55),
         ("deux matières", mesures["ab"] > 7),
         ("deux matières", mesures["dehors_oppose"] > 0.4),
-        ("côté", mesures["cote"] > 0.6),
+        ("deux matières", mesures["cote"] > 0.6),
         ("surface nue", mesures["dessin"] < _DESSIN_MIN),
         ("deux objets", mesures["sep"] > 0.9),
         ("excentré", mesures["cx"] > 0.18),
