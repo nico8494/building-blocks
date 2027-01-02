@@ -24,6 +24,7 @@ from building_blocks.redressement_photo import (
     proposer_contour,
     redresser,
 )
+from building_blocks.redressement_photo.photo import decoder, ouvrir, vers_brut
 from building_blocks.redressement_photo.rendu_net import rendre_net
 
 COINS = [(0.2, 0.2), (0.78, 0.17), (0.8, 0.8), (0.24, 0.83)]
@@ -50,12 +51,80 @@ def scene():
 # --- REQ-RED-007 ---
 
 
+def _version_precedente(photo, coins, cote=1_000, poids=100_000, cote_vignette=300):
+    """Copie figée du rendu d'avant REQ-RED-007 et 008 : référence du critère « à l'octet près ».
+
+    Une empreinte enregistrée dépendrait des versions d'OpenCV et de Pillow ; cette copie, non.
+    """
+    source = ouvrir(photo)
+    proportions = np.array(coins, dtype=np.float64)
+    points = proportions * (source.largeur, source.hauteur)
+    cotes = np.hypot(*(np.roll(points, -1, axis=0) - points).T)
+    largeur, hauteur = (cotes[0] + cotes[2]) / 2, (cotes[3] + cotes[1]) / 2
+
+    def taille(a, b, maximum):
+        facteur = min(1.0, maximum / max(a, b))
+        return max(1, round(a * facteur)), max(1, round(b * facteur))
+
+    def webp(pixels, qualite):
+        tampon = io.BytesIO()
+        Image.fromarray(np.ascontiguousarray(pixels), "RGB").save(tampon, "WEBP", quality=qualite)
+        return tampon.getvalue()
+
+    finale = taille(largeur, hauteur, cote)
+    pixels = decoder(source, min(1.0, cote / max(largeur, hauteur)))
+    haut_decode, large_decode = pixels.shape[:2]
+    echelle = large_decode / source.largeur_brute
+    bruts = np.array([vers_brut(u, v, source.orientation) for u, v in proportions])
+    bruts = bruts * (large_decode, haut_decode)
+    travail = (
+        max(finale[0], round(largeur * echelle)),
+        max(finale[1], round(hauteur * echelle)),
+    )
+    rectangle = np.float32([[0, 0], [travail[0], 0], travail, [0, travail[1]]])
+    continue_ = cv2.getPerspectiveTransform(rectangle, bruts.astype(np.float32)).astype(np.float64)
+    vers_continu = np.array([[1, 0, 0.5], [0, 1, 0.5], [0, 0, 1]])
+    vers_pixel = np.array([[1, 0, -0.5], [0, 1, -0.5], [0, 0, 1]])
+    image = cv2.warpPerspective(
+        pixels,
+        vers_pixel @ continue_ @ vers_continu,
+        travail,
+        flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+    if travail != finale:
+        image = cv2.resize(image, finale, interpolation=cv2.INTER_AREA)
+    for qualite in range(90, 69, -2):
+        donnees = webp(image, qualite)
+        if len(donnees) <= poids:
+            break
+    petite = taille(*finale, cote_vignette)
+    vignette = image
+    if petite != finale:
+        vignette = cv2.resize(image, petite, interpolation=cv2.INTER_AREA)
+    return donnees, webp(vignette, 75)
+
+
 @pytest.mark.req("REQ-RED-007")
-def test_sans_courbure_identique_a_l_octet(scene):
-    avant = redresser(scene, COINS)
-    for courbures in (None, (0, 0), (0.0, -0.0)):
-        apres = redresser(scene, COINS, courbures=courbures)
-        assert apres == avant
+@pytest.mark.req("REQ-RED-008")
+@pytest.mark.parametrize(
+    "coins",
+    [
+        COINS,
+        [(200 / 1200, 0.15), (1000 / 1200, 0.22), (950 / 1200, 0.85), (150 / 1200, 0.8)],
+        [(0, 0), (1, 0), (1, 1), (0, 1)],
+        [(1, 0), (1, 1), (0, 1), (0, 0)],
+    ],
+)
+@pytest.mark.parametrize("orientation", [1, 6])
+def test_sans_courbure_ni_rendu_net_identique_a_la_version_precedente(coins, orientation):
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    photo = fc.encoder_png(fc.image(seed=1)[0], exif=exif)
+    image, vignette = _version_precedente(photo, coins)
+    for options in ({}, {"courbures": (0, 0)}, {"courbures": (0.0, -0.0)}, {"rendu_net": False}):
+        resultat = redresser(photo, coins, **options)
+        assert resultat.image == image and resultat.vignette == vignette, options
 
 
 @pytest.mark.req("REQ-RED-007")
@@ -285,7 +354,7 @@ ENFANT = textwrap.dedent(
 )
 
 
-@pytest.mark.req("REQ-RED-007")
+@pytest.mark.req("REQ-RED-008")
 def test_memoire_bornee(tmp_path):
     petite = np.random.default_rng(0).integers(0, 255, (75, 100, 3), np.uint8)
     photo = tmp_path / "photo.jpg"
