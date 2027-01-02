@@ -1,0 +1,9 @@
+{
+  "exigences": ["REQ-RED-007", "REQ-RED-008"],
+  "fichiers": [
+    "src/building_blocks/redressement_photo/redressement.py",
+    "src/building_blocks/redressement_photo/rendu_net.py",
+    "tests/test_aplatissement_rendu_net.py"
+  ],
+  "justification": "Première implémentation de REQ-RED-007 (aplatissement d'un contour courbe) et REQ-RED-008 (rendu net), lancement de Nicolas du 02/01/2027, correctif fourni appliqué tel quel. redressement.py : redresser() reçoit les paramètres facultatifs courbures et rendu_net ; validation des courbures (cadre invalide), aplatissement par bandes (_aplatir) et appel du rendu net après la mise à la taille, avant l'encodage. rendu_net.py : nouveau module du sous-paquet redressement_photo (égalisation de la clarté du papier, noirs renforcés, accentuation, teinte inchangée). tests/test_aplatissement_rendu_net.py : tests d'acceptation des deux exigences, images fabriquées avec tests/fabrique_courbe.py (non modifié). contour.py et proposition.py ne changent pas ; sans courbure ni rendu net, redresser() rend le même résultat à l'octet près."
+}
