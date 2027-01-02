@@ -156,7 +156,7 @@ réglage propre à une application. Dépendances : extra `redressement-photo`. D
   courbe (cylindre) ; un mauvais contour est plus gênant qu'un « non trouvé », car l'application
   peut l'appliquer sans le faire valider. Méthode essayée le 01/01/2027 sur 13 photos réelles
   (non versées au dépôt public) et sur des images fabriquées. Précisions du 02/01/2027 (points de
-  recherche, affinage, deux matières, contour hors de la photo) : la règle décrit la méthode mesurée,
+  recherche, affinage, deux matières, contour hors de la photo, cumul de doutes) : la règle décrit la méthode mesurée,
   avant toute utilisation par une application. Recherche nouvelle et séparée :
   `proposer_coins` (REQ-RED-002) ne change pas et n'est jamais appelée à sa place.
 
@@ -182,7 +182,7 @@ réglage propre à une application. Dépendances : extra `redressement-photo`. D
 | — deux objets comparables | le contour en contient deux, séparés entre 30 et 70 % de sa hauteur par une bande de la matière extérieure ; ou un autre contour disjoint, de même matière, atteint la moitié de son aire et 80 % de sa note |
 | — objet sombre sur fond sombre | intérieur sombre et même couleur juste dehors, en haut ou en bas |
 | — contour mal placé | centre à plus de 18 % de la largeur du milieu de la photo, ou les deux côtés sur les bords de la photo, ou bord haut ou bas hors de la photo |
-| Contour suivant | si le meilleur contour contient deux matières ou une surface nue, les suivants (5 au total) sont examinés ; pour tout autre doute, non |
+| Contour suivant | si le meilleur contour contient deux matières ou une surface nue, les suivants (5 au total) sont examinés ; pour tout autre doute, non, même s'il se cumule avec l'un de ces deux |
 | Objet plus petit à côté | n'empêche pas de trouver le principal ; une petite bande juste sous l'objet principal peut être laissée dehors ou prise avec lui, jamais coupée |
 | Objet caché en partie | accepté si les bords visibles suffisent à prolonger le contour |
 | Durée visée | 2 secondes au plus par photo |
