@@ -213,7 +213,7 @@ def _note(gx, gy, plein, contours: np.ndarray) -> np.ndarray:
     milieu_bas = (bg + bd)[:, 1] / 2 + fleche_bas
     largeur_moyenne = (np.linalg.norm(hd - hg, axis=1) + np.linalg.norm(bd - bg, axis=1)) / 2
     aire = np.clip(largeur_moyenne * (milieu_bas - milieu_haut) / (largeur * hauteur), 1e-4, 1)
-    cotes = np.sqrt(np.maximum(gauche, 0.02) * np.maximum(droite, 0.02)) / 0.7
+    cotes = np.sqrt(gauche * droite) / 0.7
     dessin = np.minimum(1, 0.15 + _densite(plein, contours) / 0.19)
     opposes = np.where((sens_haut * sens_bas).sum(1) < -0.2, 1, 0.8)
     return np.sqrt(haut * bas) * (0.25 + 0.75 * np.minimum(1, cotes)) * aire**0.2 * dessin * opposes
@@ -242,7 +242,12 @@ def _chercher(rvb: np.ndarray):
 
 
 def _examiner_suivant(doutes: list[str]) -> bool:
-    """Suivant examiné seulement après deux matières ou une surface nue (REQ-RED-006)."""
+    """Suivant examiné seulement après deux matières ou une surface nue (REQ-RED-006).
+
+    Si le meilleur contour cumule « deux matières » ou « surface nue » avec un autre doute,
+    cet autre doute l'emporte (« pour tout autre doute, non ») : les suivants ne sont pas
+    examinés.
+    """
     return set(doutes) <= _DOUTES_SUIVANT
 
 
